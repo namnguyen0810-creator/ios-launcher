@@ -25,7 +25,21 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          PROJ_DIR=$(dirname "$(find . -maxdepth 3 -name 'settings.gradle.kts' | head -n 1)")
+          if [ -z "$(find . -maxdepth 3 -name 'settings.gradle.kts')" ]; then
+            ZIP_FILE=$(find . -maxdepth 2 -name '*.zip' | head -n 1)
+            if [ -n "$ZIP_FILE" ]; then
+              echo "Tu dong giai nen: $ZIP_FILE"
+              unzip -o "$ZIP_FILE" -d _extracted
+            fi
+          fi
+          PROJ_FILE=$(find . -maxdepth 4 -name 'settings.gradle.kts' | head -n 1)
+          if [ -z "$PROJ_FILE" ]; then
+            echo "KHONG TIM THAY MA NGUON DU AN TRONG KHO GITHUB!"
+            ls -la
+            exit 1
+          fi
+          PROJ_DIR=$(dirname "$PROJ_FILE")
+          echo "Dang build tai: $PROJ_DIR"
           cd "$PROJ_DIR"
           gradle assembleDebug --stacktrace
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/iOS27-PureLauncher-v3.apk"
